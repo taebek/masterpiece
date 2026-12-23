@@ -1,0 +1,84 @@
+name: crescendo-windows
+on:
+  push:
+    branches: ['build/crescendo-click-wheel']
+concurrency:
+  group: crescendo-windows
+  cancel-in-progress: true
+permissions:
+  contents: write
+jobs:
+  # The suite, without link-time optimisation, and the program with it.
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {name: tests, app: 'OFF', tests: 'ON', lto: 'OFF'}
+          - {name: app, app: 'ON', tests: 'OFF', lto: 'ON'}
+    name: ${{ matrix.name }}
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: ccache
+        uses: hendrikmuhs/ccache-action@v1.2
+        with:
+          key: crescendo-${{ matrix.name }}
+          max-size: 1500M
+      - name: Ninja
+        run: choco install ninja --no-progress -y
+      - uses: ilammy/msvc-dev-cmd@v1
+      # This machine's own Hungarian manual behind the help buttons.
+      - name: Manual address
+        if: matrix.name == 'app'
+        shell: bash
+        run: |
+          sed -i 's#https://masterpieceorgan.com/docs/#file:///C:/PROGRA~1/Masterpiece/d/#' src/mp_ui/UpdateCheck.cpp
+          grep -q 'PROGRA~1' src/mp_ui/UpdateCheck.cpp
+      - name: Configure
+        run: >
+          cmake --preset ci-windows -DMP_BUILD_PLUGIN=OFF
+          -DMP_BUILD_STANDALONE=${{ matrix.app }} -DMP_BUILD_TESTS=${{ matrix.tests }}
+          -DMP_ENABLE_LTO=${{ matrix.lto }}
+          -DCMAKE_C_COMPILER_LAUNCHER=ccache -DCMAKE_CXX_COMPILER_LAUNCHER=ccache
+      - name: Build
+        run: cmake --build --preset ci-windows
+      - name: Tests
+        if: matrix.name == 'tests'
+        shell: bash
+        run: |
+          T=$(find build/ci-windows/tests -type f -name mp_tests.exe | head -1)
+          mkdir -p out && cp "$T" out/
+          export MP_SHOTS="$PWD/out/shots"
+          "$T" --only functional.grandorgue || true
+          unset MP_SHOTS
+          "$T" --no-perf
+      - name: Launch check
+        if: matrix.name == 'app'
+        shell: pwsh
+        run: |
+          $app = "build/ci-windows/apps/MasterpieceApp/MasterpieceApp_artefacts/Release/Masterpiece.exe"
+          $p = Start-Process -FilePath $app -PassThru
+          Start-Sleep -Seconds 15
+          if ($p.HasExited) { throw "exited early with $($p.ExitCode)" }
+          Stop-Process -Id $p.Id -Force
+          New-Item -ItemType Directory out | Out-Null
+          Copy-Item $app out
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: crescendo-${{ matrix.name }}
+          path: out
+      # The program where it can be fetched without signing in.
+      - name: Hand over
+        if: matrix.name == 'app'
+        shell: bash
+        run: |
+          cd out
+          git init -q -b build/output
+          git config user.name github-actions
+          git config user.email github-actions@users.noreply.github.com
+          echo "$GITHUB_SHA" > commit.txt
+          git add Masterpiece.exe commit.txt
+          git commit -q -m "Windows build of $GITHUB_SHA"
+          git push -q --force "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" build/output
