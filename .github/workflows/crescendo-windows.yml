@@ -1,7 +1,7 @@
 name: crescendo-windows
 on:
   push:
-    branches: ['build/crescendo-click-wheel']
+    branches: ['build/portable']
 concurrency:
   group: crescendo-windows
   cancel-in-progress: true
@@ -28,13 +28,6 @@ jobs:
       - name: Ninja
         run: choco install ninja --no-progress -y
       - uses: ilammy/msvc-dev-cmd@v1
-      # This machine's own Hungarian manual behind the help buttons.
-      - name: Manual address
-        if: matrix.name == 'app'
-        shell: bash
-        run: |
-          sed -i 's#https://masterpieceorgan.com/docs/#file:///C:/PROGRA~1/Masterpiece/d/#' src/mp_ui/UpdateCheck.cpp
-          grep -q 'PROGRA~1' src/mp_ui/UpdateCheck.cpp
       - name: Configure
         run: >
           cmake --preset ci-windows -DMP_BUILD_PLUGIN=OFF
