@@ -20,6 +20,10 @@ public:
     const auto first = dir.getChildFile("First place");
     first.createDirectory();
     const auto previous = mp::dataFolder();
+    // The suite gives every test a cache folder of its own; the program's is
+    // the one to look at here.
+    const auto suiteCache = mp::MasterpieceProcessor::defaultCacheDirectory();
+    mp::MasterpieceProcessor::setCacheDirectoryForTests({});
 
     MP_CHECK(!mp::usePortableFolder(first), "an ordinary install has no data folder beside it");
     MP_CHECK(mp::dataFolder() == previous && mp::portableFolder() == juce::File(), "and keeps to the profile");
@@ -53,6 +57,7 @@ public:
     MP_CHECK(text.contains(elsewhere.getFullPathName()), "an organ outside keeps its path");
     MP_CHECK(settings.loadFileAsString().contains(organ.getFullPathName()), "the first copy is as it was");
 
+    mp::MasterpieceProcessor::setCacheDirectoryForTests(suiteCache);
     mp::leavePortableFolder();
     mp::setDataFolder(previous);
     dir.deleteRecursively();
