@@ -110,6 +110,8 @@ public:
     sigaction(SIGTERM, &quitAction, nullptr);
     sigaction(SIGHUP, &quitAction, nullptr);
    #endif
+    // Settings beside the program, when it has a folder for them there.
+    mp::usePortableFolder(juce::File::getSpecialLocation(juce::File::currentExecutableFile).getParentDirectory());
     quitWatch_ = std::make_unique<QuitWatch>();
     proc_ = std::make_unique<mp::MasterpieceProcessor>();
     // Remember which organ is loaded until a clean exit, so a crash is not

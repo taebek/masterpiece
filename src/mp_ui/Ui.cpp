@@ -4248,7 +4248,7 @@ MasterpieceEditor::MenuChoice MasterpieceEditor::helpMenu() {
   return {menu,
                      [safe = juce::Component::SafePointer<MasterpieceEditor>(this)](int c) {
                        if (safe == nullptr || c == 0) return;
-                       if (c == 1) juce::URL(kDocumentationUrl).launchInDefaultBrowser();
+                       if (c == 1) juce::URL(documentationUrl({})).launchInDefaultBrowser();
                        if (c == 2) juce::URL(kReleaseNotesUrl).launchInDefaultBrowser();
                        if (c == 3) safe->checkForUpdatesNow();
                        if (c == 4 && safe->onSettingsTab) safe->onSettingsTab(TRANS("Diagnostics"));

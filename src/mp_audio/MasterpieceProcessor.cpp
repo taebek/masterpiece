@@ -6374,6 +6374,8 @@ void MasterpieceProcessor::seedSampleLibraries() {
 }
 
 juce::File MasterpieceProcessor::defaultOrgansFolder() {
+  // A portable program's folder holds it directly.
+  if (mp::portableFolder() != juce::File()) return mp::portableFolder().getChildFile("Organs");
   return juce::File::getSpecialLocation(juce::File::userDocumentsDirectory)
       .getChildFile("Masterpiece")
       .getChildFile("Organs");
@@ -15930,6 +15932,8 @@ juce::File MasterpieceProcessor::serviceArchive(bool now) {
 }
 
 juce::File MasterpieceProcessor::recordingsFolder() {
+  // A portable program's folder holds it directly.
+  if (mp::portableFolder() != juce::File()) return mp::portableFolder().getChildFile("Recordings");
   return juce::File::getSpecialLocation(juce::File::userDocumentsDirectory)
       .getChildFile("Masterpiece")
       .getChildFile("Recordings");

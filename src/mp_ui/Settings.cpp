@@ -2104,7 +2104,7 @@ RecorderPanel::RecorderPanel(MasterpieceProcessor& p) : proc_(p) {
   const auto newTake = [this] {
     const auto& name = proc_.organModel().organName;
     auto folder = proc_.dialogFolder("midi");
-    if (folder == juce::File()) folder = juce::File::getSpecialLocation(juce::File::userDocumentsDirectory);
+    if (folder == juce::File()) folder = mp::documentsFolder();
     return folder.getChildFile(
         juce::File::createLegalFileName(name.empty() ? juce::String("Masterpiece") : juce::String::fromUTF8(name.c_str())) +
         juce::Time::getCurrentTime().formatted(" %Y-%m-%d %H-%M-%S") + ".mid");
@@ -5097,7 +5097,7 @@ public:
     corrHelp_.setTooltip(TRANS("Help: room correction in the manual"));
     corrHelp_.setTitle(TRANS("Help"));
     corrHelp_.onClick = [] {
-      juce::URL(juce::String(kDocumentationUrl) + "guide/room-correction.html").launchInDefaultBrowser();
+      juce::URL(documentationUrl("guide/room-correction.html")).launchInDefaultBrowser();
     };
     // Speaker corrections from Spinorama (#1650): type a name, then Enter.
     addAndMakeVisible(speakerName_);
@@ -7878,7 +7878,7 @@ void LogPanel::exportDiagnostics() {
   const auto name = "masterpiece-diagnostics-" + juce::Time::getCurrentTime().formatted("%Y-%m-%d-%H%M") + ".zip";
   chooser_ = std::make_unique<juce::FileChooser>(
       TRANS("Export the diagnostics"),
-      juce::File::getSpecialLocation(juce::File::userDocumentsDirectory).getChildFile(name), "*.zip");
+      mp::documentsFolder().getChildFile(name), "*.zip");
   chooser_->launchAsync(juce::FileBrowserComponent::saveMode | juce::FileBrowserComponent::canSelectFiles |
                             juce::FileBrowserComponent::warnAboutOverwriting,
                         [this](const juce::FileChooser& fc) {
@@ -8511,7 +8511,7 @@ TabHelpButton::TabHelpButton(juce::TabbedComponent& tabs, std::map<juce::String,
   setTitle(TRANS("Help"));
   onClick = [this] {
     const auto it = pages_.find(tabs_.getCurrentTabName());
-    juce::URL(juce::String(kDocumentationUrl) + (it != pages_.end() ? it->second : fallback_))
+    juce::URL(documentationUrl(it != pages_.end() ? it->second : fallback_))
         .launchInDefaultBrowser();
   };
 }

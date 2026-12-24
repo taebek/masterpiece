@@ -5,6 +5,7 @@
 #include "Ui.h"
 
 #include "Mobile.h"
+#include "../mp_audio/DataFolder.h"
 #include "../mp_audio/SettingsArchive.h"
 
 #include <map>
@@ -31,7 +32,7 @@ juce::String savedIn(const juce::File& backup) {
 // Where the last export or import was, else Documents (#1059).
 juce::File startFolder(const MasterpieceProcessor& proc) {
   const juce::File last = proc.settingsBackupDirectory();
-  return last.isDirectory() ? last : juce::File::getSpecialLocation(juce::File::userDocumentsDirectory);
+  return last.isDirectory() ? last : mp::documentsFolder();
 }
 
 }  // namespace

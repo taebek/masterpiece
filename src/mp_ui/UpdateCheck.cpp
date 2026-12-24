@@ -1,5 +1,6 @@
 #include "UpdateCheck.h"
 
+#include "../mp_audio/DataFolder.h"
 #include "../mp_audio/MasterpieceProcessor.h"
 #include "Styles.h"
 
@@ -110,6 +111,22 @@ juce::String buildLabel() { return MP_BUILD_LABEL; }
 const char* const kDocumentationUrl = "https://masterpieceorgan.com/docs/";
 const char* const kReleaseNotesUrl = "https://github.com/bonninr/masterpiece/releases";
 const char* const kDownloadPageUrl = kDownloadUrl;
+
+juce::String documentationUrl(const juce::String& page) {
+  const auto root = mp::portableFolder();
+  if (root == juce::File()) return kDocumentationUrl + page;
+  const auto name = page.upToFirstOccurrenceOf("#", false, false);
+  const auto file = root.getChildFile("manual").getChildFile(name.isEmpty() ? juce::String("index.html") : name);
+  if (!file.existsAsFile()) return kDocumentationUrl + page;
+  juce::StringArray parts;
+  parts.addTokens(file.getFullPathName().replaceCharacter('\\', '/'), "/", {});
+  // The drive's colon stays as it is; everything else is escaped.
+  for (auto& part : parts)
+    if (!part.endsWithChar(':')) part = juce::URL::addEscapeChars(part, false);
+  const auto path = parts.joinIntoString("/");
+  return "file://" + juce::String(path.startsWithChar('/') ? "" : "/") + path +
+         page.fromFirstOccurrenceOf("#", true, false);
+}
 
 UpdateNotice::UpdateNotice(MasterpieceProcessor& p) : proc_(p) {
   text_.setColour(juce::Label::textColourId, juce::Colour(0xffe8c98a));

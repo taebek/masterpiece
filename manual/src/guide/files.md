@@ -19,6 +19,12 @@ The standalone program and the plugins share this folder, so both see the same s
 
 The Flatpak sandbox gives the program access to the home folder, `/media`, `/run/media` and `/mnt`, so organs on those paths open without further steps. Other paths are outside the sandbox.
 
+### Running from a folder of its own
+
+On Windows and Linux the standalone program can keep everything beside itself, on a USB stick for example. Make a folder named `Masterpiece-data` next to the program file. From the next start that folder is the settings folder, and organs and recordings go to `Organs` and `Recordings` beside it unless you choose other folders. A copy of this manual in a `manual` folder there is what the help buttons open.
+
+When the folder is moved or gets another drive letter, the saved paths of organs inside it follow. Organs kept outside it have to be at the same path on every computer.
+
 ### Layout
 
 ```

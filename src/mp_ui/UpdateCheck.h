@@ -49,6 +49,9 @@ juce::String buildLabel();
 
 // The pages Help opens.
 extern const char* const kDocumentationUrl;
+// A page of the manual ("guide/midi.html#learn", or empty for its first page).
+// A portable program with a "manual" folder beside it opens its own copy.
+juce::String documentationUrl(const juce::String& page);
 extern const char* const kReleaseNotesUrl;
 extern const char* const kDownloadPageUrl;
 

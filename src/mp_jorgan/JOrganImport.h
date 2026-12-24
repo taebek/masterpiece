@@ -36,6 +36,9 @@ bool isJOrganDisposition(const std::string& path);
 // `baseFolder` (empty: the jOrgan folder of Masterpiece's settings folder),
 // named after the disposition and its place on disk.
 std::string jorganWorkFolder(const std::string& dispositionPath, const std::string& baseFolder = "");
+// The base folder used when none is given, for this process from now on; empty
+// goes back to the settings folder's.
+void setJorganFolder(const std::string& folder);
 
 struct JOrganImportReport {
   std::string xml;                 // the Hauptwerk definition, when ok

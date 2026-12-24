@@ -445,9 +445,19 @@ bool isJOrganDisposition(const std::string& path) {
   return dot != std::string::npos && lower(path.substr(dot)) == ".disposition";
 }
 
+namespace {
+std::string& chosenJorganFolder() {
+  static std::string folder;
+  return folder;
+}
+}  // namespace
+
+void setJorganFolder(const std::string& folder) { chosenJorganFolder() = folder; }
+
 std::string jorganWorkFolder(const std::string& dispositionPath, const std::string& baseFolder) {
-  std::filesystem::path base = pathOf(baseFolder);
-  if (baseFolder.empty()) {
+  const std::string& given = baseFolder.empty() ? chosenJorganFolder() : baseFolder;
+  std::filesystem::path base = pathOf(given);
+  if (given.empty()) {
     // No folder given: the jOrgan folder of Masterpiece's settings folder,
     // where the program keeps its other per-organ files.
     auto env = [](const char* name) {

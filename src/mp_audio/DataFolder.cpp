@@ -1,5 +1,7 @@
 #include "DataFolder.h"
 
+#include "../mp_jorgan/JOrganImport.h"
+
 namespace mp {
 
 namespace {
@@ -7,6 +9,38 @@ namespace {
 juce::File& chosen() {
   static juce::File folder;
   return folder;
+}
+
+juce::File& portable() {
+  static juce::File folder;
+  return folder;
+}
+
+juce::String withSeparator(const juce::String& folder) {
+  const auto sep = juce::File::getSeparatorString();
+  return folder.endsWith(sep) ? folder : folder + sep;
+}
+
+// The folder the program ran from last time is kept in the data folder. When
+// it is another now, the paths into it are rewritten.
+void followMove(const juce::File& data, const juce::String& now) {
+  const auto kept = data.getChildFile("program-folder.txt");
+  const auto before = kept.loadFileAsString().trim();
+  if (before == now) return;
+  if (before.isNotEmpty()) {
+    const auto from = withSeparator(before), to = withSeparator(now);
+    auto files = data.getChildFile("organs").findChildFiles(juce::File::findFiles, false, "*.mporgan");
+    files.add(data.getChildFile("settings.mpglobal"));
+    files.add(data.getChildFile("Portable").getChildFile("index.txt"));
+    for (const auto& f : files) {
+      if (!f.existsAsFile()) continue;
+      const auto text = f.loadFileAsString();
+      const auto moved = text.replace(from, to, !juce::File::areFileNamesCaseSensitive());
+      // Left for the next start when one cannot be written.
+      if (moved != text && !writeTextFile(f, moved)) return;
+    }
+  }
+  writeTextFile(kept, now + "\n");
 }
 
 // JUCE renames its temporary file over the target whether or not the write
@@ -70,6 +104,28 @@ juce::File dataFolder() {
 }
 
 void setDataFolder(const juce::File& folder) { chosen() = folder; }
+
+bool usePortableFolder(const juce::File& programFolder) {
+  const auto data = programFolder.getChildFile("Masterpiece-data");
+  if (!data.isDirectory()) return false;
+  portable() = programFolder;
+  setDataFolder(data);
+  setJorganFolder(data.getChildFile("jOrgan").getFullPathName().toStdString());
+  followMove(data, programFolder.getFullPathName());
+  return true;
+}
+
+void leavePortableFolder() {
+  portable() = juce::File();
+  setDataFolder({});
+  setJorganFolder({});
+}
+
+juce::File portableFolder() { return portable(); }
+
+juce::File documentsFolder() {
+  return portable() != juce::File() ? portable() : juce::File::getSpecialLocation(juce::File::userDocumentsDirectory);
+}
 
 bool writeTextFile(const juce::File& target, const juce::String& text) {
   juce::MemoryOutputStream bytes;
